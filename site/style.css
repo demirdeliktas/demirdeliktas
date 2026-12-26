@@ -46,6 +46,7 @@ h1 { font-size: clamp(1.5rem, 4.5vw, 3.5rem); line-height: 1.1; }
 }
 .button:hover { color: #000; border-color: #000; }
 p { font-size: 0.875rem; }
+p, .name { text-transform: none; }
 .sound { position: fixed; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 8px; }
 .sound button { min-width: 104px; padding: 12px 8px; border: 0; background: none; color: #767676; font: inherit; font-size: 0.75rem; letter-spacing: inherit; text-align: left; text-transform: inherit; cursor: pointer; }
 .sound button:hover { color: #000; }

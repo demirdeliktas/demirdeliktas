@@ -8,6 +8,13 @@
 </head>
 <body>
   <h1>big movies is soon</h1>
-  <a href="/archive/">archive</a>
+  <a class="button" href="/archive/">archive</a>
+  <p>acedia</p>
+  <div class="sound">
+    <button id="mute" type="button">sound on</button>
+    <input id="volume" type="range" min="0" max="1" step="0.01" aria-label="volume">
+  </div>
+  <audio src="/audio/loop.mp3" loop preload="auto"></audio>
+  <script src="/sound.js"></script>
 </body>
 </html>

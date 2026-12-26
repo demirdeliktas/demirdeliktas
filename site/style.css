@@ -1,22 +1,11 @@
 @font-face {
-  font-family: 'News Cycle';
-  font-style: normal;
+  font-family: "Michroma";
+  font-weight: 400;
   font-display: swap;
-  font-weight: 700;
-  src: url("/fonts/news-cycle-latin-ext-700-normal.woff2") format("woff2");
-  unicode-range: U+D, U+20, U+A0, U+100-110, U+112-125, U+128-130, U+132-134, U+136-137, U+139-140, U+143-149, U+14C-151, U+154-165, U+168-171, U+173-17F, U+186, U+189, U+196, U+1C0-1C1, U+1C3-1E3, U+1E6-1ED, U+1F1-1F5, U+1F8-21B, U+21E-21F, U+226-227, U+22A-233, U+245, U+250, U+254, U+259, U+2B9-2BA, U+2BC, U+2C4, U+2C7-2C8, U+2DD, U+300-301, U+303, U+308, U+323, U+1E00-1E99, U+1E9B, U+1E9E, U+1EF2-1EF5, U+1EF8-1EF9, U+2020;
+  src: url("/fonts/michroma-latin-400-normal.woff2") format("woff2");
 }
 
-@font-face {
-  font-family: 'News Cycle';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 700;
-  src: url("/fonts/news-cycle-latin-700-normal.woff2") format("woff2");
-  unicode-range: U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303, U+308, U+323, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
-}
-
-:root { --font: "News Cycle", "Arial Narrow", "Helvetica Neue", Arial, sans-serif; }
+:root { --font: "Michroma", "Helvetica Neue", Arial, sans-serif; }
 * { box-sizing: border-box; margin: 0; }
 body {
   min-height: 100vh;
@@ -30,25 +19,25 @@ body {
   background: #fff;
   color: #000;
   font-family: var(--font);
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-weight: 400;
+  letter-spacing: 0.08em;
   text-align: center;
   text-transform: uppercase;
 }
-h1 { font-size: clamp(1.5rem, 4.5vw, 3.5rem); line-height: 1.1; }
+h1 { font-size: clamp(1rem, 4.4vw, 3.25rem); font-weight: inherit; line-height: 1.2; }
 .button {
   padding: 12px 24px;
   border: 1px solid #ccc;
   color: #767676;
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   text-decoration: none;
   transition: color 0.2s, border-color 0.2s;
 }
 .button:hover { color: #000; border-color: #000; }
-p { font-size: 0.875rem; }
+p { font-size: 0.75rem; }
 p, .name { text-transform: none; }
 .sound { position: fixed; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 8px; }
-.sound button { min-width: 104px; padding: 12px 8px; border: 0; background: none; color: #767676; font: inherit; font-size: 0.75rem; letter-spacing: inherit; text-align: left; text-transform: inherit; cursor: pointer; }
+.sound button { min-width: 104px; padding: 12px 8px; border: 0; background: none; color: #767676; font: inherit; font-size: 0.625rem; letter-spacing: inherit; text-align: left; text-transform: inherit; cursor: pointer; }
 .sound button:hover { color: #000; }
 .sound input { width: 80px; accent-color: #767676; }
 :focus-visible { outline: 2px solid #000; }

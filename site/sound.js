@@ -9,8 +9,9 @@ const store = {
 };
 let volume = Number(store.get("volume") ?? 0.5);
 let muted = store.get("muted") === "1";
-// Sayfa değişirken çalıyorsa yeni sayfada sürer
-const resume = store.get("playing") === "1";
+// Ziyaretçi durdurduysa kendiliğinden başlamaz
+let stopped = store.get("stopped") === "1";
+let touched = false;
 let player;
 let ready = false;
 let playing = false;
@@ -42,10 +43,20 @@ const play = () => { show(true); player.playVideo(); };
 
 icon.addEventListener("click", () => {
   if (!ready) return;
-  if (!playing) return play();
+  touched = true;
+  stopped = playing;
+  store.set("stopped", stopped ? "1" : "0");
+  if (!stopped) return play();
   player.pauseVideo();
   show(false);
 });
+
+// Tarayıcı otomatik sesi engellerse ilk dokunuşta başlar
+["pointerup", "keydown"].forEach((name) => addEventListener(name, (e) => {
+  if (touched || !ready || icon.contains(e.target)) return;
+  touched = true;
+  if (!playing && !stopped) play();
+}));
 
 window.onYouTubeIframeAPIReady = () => {
   player = new YT.Player("video", {
@@ -59,13 +70,17 @@ window.onYouTubeIframeAPIReady = () => {
       start: Math.floor(Number(store.get("time") ?? 0)),
     },
     events: {
+      onAutoplayBlocked() {
+        if (!touched) show(false);
+      },
       onReady() {
         ready = true;
         render();
-        if (resume) play();
+        if (!stopped) play();
       },
       onStateChange({ data }) {
         playing = data === YT.PlayerState.PLAYING;
+        if (playing) show(true);
         icon.classList.toggle("spin", playing);
         icon.setAttribute("aria-label", playing ? "pause music" : "play music");
       },
@@ -75,7 +90,6 @@ window.onYouTubeIframeAPIReady = () => {
 addEventListener("pagehide", () => {
   if (!ready) return;
   store.set("time", player.getCurrentTime());
-  store.set("playing", playing ? "1" : "0");
 });
 render();
 const api = document.createElement("script");

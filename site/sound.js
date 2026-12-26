@@ -9,7 +9,8 @@ const store = {
 };
 let volume = Number(store.get("volume") ?? 0.5);
 let muted = store.get("muted") === "1";
-let stopped = store.get("stopped") === "1";
+// Sayfa değişirken çalıyorsa yeni sayfada sürer
+const resume = store.get("playing") === "1";
 let player;
 let ready = false;
 let playing = false;
@@ -35,27 +36,23 @@ slider.addEventListener("input", () => {
   render();
 });
 
+// YouTube çalarken videonun görünür olmasını istiyor; durunca gizlenir
+const show = (on) => document.querySelector(".video").classList.toggle("on", on);
+const play = () => { show(true); player.playVideo(); };
+
 icon.addEventListener("click", () => {
   if (!ready) return;
-  stopped = playing;
-  store.set("stopped", stopped ? "1" : "0");
-  playing ? player.pauseVideo() : player.playVideo();
+  if (!playing) return play();
+  player.pauseVideo();
+  show(false);
 });
-
-// Tarayıcı sesi engellerse ilk dokunuşta başlar
-const events = ["pointerup", "keydown"];
-const start = (e) => {
-  if (ready && !playing && !stopped && !icon.contains(e.target)) player.playVideo();
-};
-events.forEach((e) => addEventListener(e, start));
 
 window.onYouTubeIframeAPIReady = () => {
   player = new YT.Player("video", {
-    width: 240,
+    width: 200,
     height: 200,
     videoId: VIDEO,
     playerVars: {
-      autoplay: stopped ? 0 : 1,
       loop: 1,
       playlist: VIDEO,
       playsinline: 1,
@@ -65,18 +62,21 @@ window.onYouTubeIframeAPIReady = () => {
       onReady() {
         ready = true;
         render();
-        if (!stopped) player.playVideo();
+        if (resume) play();
       },
       onStateChange({ data }) {
         playing = data === YT.PlayerState.PLAYING;
         icon.classList.toggle("spin", playing);
         icon.setAttribute("aria-label", playing ? "pause music" : "play music");
-        if (playing) events.forEach((e) => removeEventListener(e, start));
       },
     },
   });
 };
-addEventListener("pagehide", () => ready && store.set("time", player.getCurrentTime()));
+addEventListener("pagehide", () => {
+  if (!ready) return;
+  store.set("time", player.getCurrentTime());
+  store.set("playing", playing ? "1" : "0");
+});
 render();
 const api = document.createElement("script");
 api.src = "https://www.youtube.com/iframe_api";

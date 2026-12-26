@@ -43,5 +43,7 @@ p, .name { text-transform: none; }
 #play { display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; background: none; cursor: pointer; }
 #play.spin svg { animation: spin 3s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-#video { width: 240px; height: 200px; border: 0; }
+.video { position: fixed; right: 16px; bottom: 72px; width: 200px; height: 200px; visibility: hidden; }
+.video.on { visibility: visible; }
+#video { display: block; border: 0; }
 :focus-visible { outline: 2px solid #000; }

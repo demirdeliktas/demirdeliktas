@@ -15,7 +15,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 28px;
-  padding: 24px;
+  padding: 24px 24px 72px;
   background: #fff;
   color: #000;
   font-family: var(--font);
@@ -40,4 +40,8 @@ p, .name { text-transform: none; }
 .sound button { min-width: 104px; padding: 12px 8px; border: 0; background: none; color: #767676; font: inherit; font-size: 0.625rem; letter-spacing: inherit; text-align: left; text-transform: inherit; cursor: pointer; }
 .sound button:hover { color: #000; }
 .sound input { width: 80px; accent-color: #767676; }
+#play { display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; background: none; cursor: pointer; }
+#play.spin svg { animation: spin 3s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+#video { width: 240px; height: 200px; border: 0; }
 :focus-visible { outline: 2px solid #000; }

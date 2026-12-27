@@ -46,7 +46,7 @@ function render() {
 
 // Telefonda tarayıcının üst ve alt çubuğu da sayfanın rengini alır
 const paint = () => {
-  $('meta[name="theme-color"]').content = view === VIEWS.archive || !entered ? "#000000" : "#dcdcdc";
+  $('meta[name="theme-color"]').content = !entered ? "#000000" : view === VIEWS.archive ? "#222222" : "#dcdcdc";
 };
 const imageUrl = (song) => `https://i.ytimg.com/vi/${song}/maxresdefault.jpg`;
 function draw() {

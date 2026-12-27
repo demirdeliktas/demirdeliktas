@@ -114,11 +114,11 @@ function star({ x, left, top, unit }, dx, dy, leaving, delay) {
 const fade = (from, to, delay, duration) => [link, $("p")].map((x) => (
   x.animate([{ opacity: from }, { opacity: to }], { duration, delay, fill: "both" })
 ));
-// Baştan sona sırayla, hepsi sol alta kayıp gider
+// Her harf yakın olduğu kenardan, dıştan içe doğru tek tek kayıp gider
 function flyOut(items) {
-  const stars = items.map(measure).sort((a, b) => a.left - b.left);
+  const stars = items.map(measure).sort((a, b) => Math.abs(b.offset) - Math.abs(a.offset));
   flights = [...stars.flatMap((x, i) => (
-    star(x, -innerWidth * 1.4, innerWidth * 0.56, true, i * (600 / stars.length))
+    star(x, Math.sign(x.offset || 1) * innerWidth, innerWidth * 0.4, true, i * (800 / stars.length))
   )), ...fade(1, 0, 0, 200)];
   return finish();
 }

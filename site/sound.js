@@ -12,21 +12,25 @@ let muted = store.get("muted") === "1";
 // Ziyaretçi durdurduysa kendiliğinden başlamaz
 let stopped = store.get("stopped") === "1";
 let touched = false;
+// Tarayıcı sesli başlatmayı engellerse sessiz başlar, ilk dokunuşta ses açılır
+let silent = false;
 let player;
 let ready = false;
 let playing = false;
 
 function render() {
+  const off = muted || silent;
   slider.value = muted ? 0 : volume;
-  button.textContent = muted ? "sound off" : "sound on";
-  button.setAttribute("aria-pressed", String(muted));
+  button.textContent = off ? "sound off" : "sound on";
+  button.setAttribute("aria-pressed", String(off));
   store.set("volume", volume);
   store.set("muted", muted ? "1" : "0");
   if (!ready) return;
   player.setVolume(volume * 100);
-  muted ? player.mute() : player.unMute();
+  off ? player.mute() : player.unMute();
 }
 button.addEventListener("click", () => {
+  if (silent) return unlock();
   muted = !muted;
   if (!muted && volume === 0) volume = 0.5;
   render();
@@ -43,6 +47,7 @@ const play = () => { show(true); player.playVideo(); };
 
 icon.addEventListener("click", () => {
   if (!ready) return;
+  if (silent) return unlock();
   touched = true;
   stopped = playing;
   store.set("stopped", stopped ? "1" : "0");
@@ -51,32 +56,45 @@ icon.addEventListener("click", () => {
   show(false);
 });
 
-// Tarayıcı otomatik sesi engellerse ilk dokunuşta başlar
-["pointerup", "keydown"].forEach((name) => addEventListener(name, (e) => {
-  if (touched || !ready || icon.contains(e.target)) return;
+const startSilent = () => {
+  if (touched || playing || stopped) return;
+  silent = true;
+  render();
+  play();
+};
+const unlock = () => {
   touched = true;
-  if (!playing && !stopped) play();
+  silent = false;
+  render();
+  play();
+};
+
+["pointerup", "keydown"].forEach((name) => addEventListener(name, (e) => {
+  if (touched || !ready || icon.contains(e.target) || button.contains(e.target)) return;
+  if (stopped) touched = true;
+  else unlock();
 }));
 
 window.onYouTubeIframeAPIReady = () => {
   player = new YT.Player("video", {
-    width: 200,
+    width: 356,
     height: 200,
     videoId: VIDEO,
     playerVars: {
+      controls: 0,
       loop: 1,
       playlist: VIDEO,
       playsinline: 1,
       start: Math.floor(Number(store.get("time") ?? 0)),
     },
     events: {
-      onAutoplayBlocked() {
-        if (!touched) show(false);
-      },
+      onAutoplayBlocked: startSilent,
       onReady() {
         ready = true;
         render();
-        if (!stopped) play();
+        if (stopped) return;
+        play();
+        setTimeout(startSilent, 2500);
       },
       onStateChange({ data }) {
         playing = data === YT.PlayerState.PLAYING;

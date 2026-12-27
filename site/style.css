@@ -6,10 +6,10 @@
 }
 
 @font-face {
-  font-family: "News Cycle";
-  font-weight: 700;
+  font-family: "Anton";
+  font-weight: 400;
   font-display: swap;
-  src: url("/fonts/news-cycle-latin-700-normal.woff2") format("woff2");
+  src: url("/fonts/anton-latin-400-normal.woff2") format("woff2");
 }
 
 :root { --font: "Michroma", "Helvetica Neue", Arial, sans-serif; }
@@ -36,19 +36,20 @@ header {
   inset: 0 0 auto;
   z-index: 1;
   height: 96px;
-  padding: 24px 26px;
+  padding: 0 26px;
   background: linear-gradient(#dcdcdc 64px, #dcdcdc00);
   text-align: left;
   pointer-events: none;
 }
 header a {
-  color: #6f6f6f;
-  font: 700 15px/25px "News Cycle", "Arial Narrow", Arial, sans-serif;
-  letter-spacing: 1.5px;
+  display: inline-block;
+  color: #111;
+  font: 400 36px/68px "Anton", Impact, "Arial Narrow", sans-serif;
+  letter-spacing: -0.01em;
   text-decoration: none;
   pointer-events: auto;
 }
-header a:hover { color: #000; }
+header a:hover { color: #777; }
 h1 { font-size: clamp(1rem, 4.4vw, 3.25rem); font-weight: inherit; line-height: 1.2; text-wrap: balance; }
 .button {
   padding: 12px 24px;
@@ -90,8 +91,8 @@ html.dark, html.dark body, html.locked, html.locked body { background: #000; }
 .dark body { padding: 24px; color: #fff; }
 .dark p { display: none; }
 .dark header { background: linear-gradient(#222 64px, #2220); }
-.dark header a { color: #999; }
-.dark header a:hover { color: #fff; }
+.dark header a { color: #fff; }
+.dark header a:hover { color: #999; }
 /* Archive'da kapak sağ altta küçük durur */
 .dark .video { position: fixed; right: 16px; bottom: 16px; filter: grayscale(1); transform: scale(0.6); transform-origin: bottom right; border-radius: 44px; }
 .dark .sound button { color: #aaa; }

@@ -54,12 +54,62 @@ function draw() {
   paint();
   root.classList.toggle("dark", view === VIEWS.archive);
   document.title = view.title;
-  $("h1 span").textContent = view.heading;
+  $("h1 span").replaceChildren(...view.heading.split(" ").flatMap((word, i) => {
+    const span = document.createElement("span");
+    span.textContent = word;
+    return i ? [" ", span] : [span];
+  }));
   link.textContent = view.link;
   link.href = VIEWS[view.to].path;
   const image = $(".cover");
   image.src = imageUrl(view.song);
   image.alt = view.cover;
+}
+
+// Yazılar ortadan ikiye ayrılır: soldakiler sola, sağdakiler sağa uçar (ya da oradan gelir)
+const pieces = () => [
+  ...document.querySelectorAll(view === VIEWS.archive ? "h1 span span" : "h1 path"),
+  link, $("p"),
+].filter((x) => x.getClientRects().length);
+let flights = [];
+function fly(items, out) {
+  const middle = innerWidth / 2;
+  flights = items.map((x, i) => {
+    const box = x.getBoundingClientRect();
+    const offset = box.left + box.width / 2 - middle;
+    // Tam ortadaki düğme sola, altındaki yazı sağa gider
+    const side = Math.abs(offset) < 2 ? (x === link ? -1 : 1) : Math.sign(offset);
+    const svg = x.ownerSVGElement;
+    const unit = svg ? svg.viewBox.baseVal.width / svg.getBoundingClientRect().width : 1;
+    const turn = svg ? side * (15 + (i * 37) % 40) : 0;
+    const away = { transform: `translateX(${side * innerWidth * unit}px) rotate(${turn}deg)` };
+    const home = { transform: "none" };
+    // Dıştaki harfler önce çıkar, içtekiler önce yerine oturur
+    const depth = 1 - Math.min(1, Math.abs(offset) / middle);
+    return x.animate(out ? [home, away] : [away, home], {
+      duration: out ? 450 : 600,
+      delay: (out ? depth : 1 - depth) * 200,
+      easing: out ? "cubic-bezier(.6,0,.9,.5)" : "cubic-bezier(.1,.7,.2,1)",
+      fill: "both",
+    });
+  });
+  return Promise.all(flights.map((x) => x.finished));
+}
+const land = () => {
+  flights.forEach((x) => x.cancel());
+  flights = [];
+  root.classList.remove("flying");
+};
+async function change(leaving) {
+  root.classList.add("flying");
+  try {
+    await fly(leaving, true);
+    const old = flights;
+    draw();
+    old.forEach((x) => x.cancel());
+    await fly(pieces(), false);
+    land();
+  } catch {} // Geçiş yarıda kesildi, yeni sayfa zaten çizildi
 }
 
 const play = () => player.playVideo();
@@ -90,12 +140,15 @@ const unlock = () => {
 };
 
 // Sayfa yenilenmeden geçilir; böylece tıklama şarkıyı doğrudan başlatır
-function show(next) {
+function show(next, animate) {
   if (next === view) return;
+  land();
+  const leaving = pieces();
   if (ready && view === VIEWS.home) homeTime = player.getCurrentTime() || homeTime;
   view = next;
   cover(true);
-  draw();
+  if (animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) change(leaving);
+  else draw();
   if (!ready || !entered) return;
   stopped = touched = silent = false;
   render();
@@ -108,7 +161,7 @@ document.querySelectorAll('a[href^="/"]').forEach((a) => a.addEventListener("cli
   const next = a === link ? VIEWS[view.to] : VIEWS.home;
   if (next === view) return;
   history.pushState(null, "", next.path);
-  show(next);
+  show(next, true);
 }));
 addEventListener("popstate", () => show(current()));
 

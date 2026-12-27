@@ -1,7 +1,6 @@
-// Çalan şarkı: YouTube video kimliği
-const VIDEO = "6TfNkrY6Sjs";
-// Şarkının başlayacağı saniye
-const START = 65;
+// Şarkı ve başlangıç saniyesi sayfadaki data-song ve data-start ile seçilir
+const { song: VIDEO, start: START } = document.querySelector(".video").dataset;
+const TIME = `time-${VIDEO}`;
 const icon = document.querySelector("#play");
 const button = document.querySelector("#mute");
 const slider = document.querySelector("#volume");
@@ -68,7 +67,7 @@ const begin = () => {
   play();
   setTimeout(startSilent, 2500);
 };
-enter.addEventListener("click", () => {
+enter?.addEventListener("click", () => {
   root.classList.remove("locked");
   entered = true;
   if (ready) begin();
@@ -98,7 +97,7 @@ window.onYouTubeIframeAPIReady = () => {
       loop: 1,
       playlist: VIDEO,
       playsinline: 1,
-      start: (entered && Math.floor(Number(store.get("time")))) || START,
+      start: (entered && Math.floor(Number(store.get(TIME)))) || Number(START),
     },
     events: {
       onAutoplayBlocked: startSilent,
@@ -118,7 +117,7 @@ window.onYouTubeIframeAPIReady = () => {
 };
 addEventListener("pagehide", () => {
   if (!ready) return;
-  store.set("time", player.getCurrentTime());
+  store.set(TIME, player.getCurrentTime());
 });
 render();
 const api = document.createElement("script");

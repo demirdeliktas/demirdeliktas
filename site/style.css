@@ -81,6 +81,10 @@ p { text-transform: none; }
 #enter:focus-visible { outline: 2px solid #fff; outline-offset: -12px; }
 .locked body > :not(#enter) { visibility: hidden; }
 .dark { padding: 24px; background: #000; color: #fff; }
+.dark .video { filter: grayscale(1); }
+.dark .sound button { color: #aaa; }
+.dark .sound button:hover { color: #fff; }
+.dark .sound input { accent-color: #aaa; color-scheme: dark; }
 .dark .button { border-color: #555; color: #aaa; }
 .dark .button:hover { border-color: #fff; color: #fff; }
 .dark :focus-visible { outline-color: #fff; }

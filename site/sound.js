@@ -9,8 +9,7 @@ const store = {
 };
 let volume = Number(store.get("volume") ?? 0.5);
 let muted = store.get("muted") === "1";
-// Ziyaretçi durdurduysa kendiliğinden başlamaz
-let stopped = store.get("stopped") === "1";
+let stopped = false;
 let touched = false;
 // Tarayıcı sesli başlatmayı engellerse sessiz başlar, ilk dokunuşta ses açılır
 let silent = false;
@@ -21,7 +20,7 @@ let playing = false;
 function render() {
   const off = muted || silent;
   slider.value = muted ? 0 : volume;
-  button.textContent = off ? "sound off" : "sound on";
+  button.textContent = silent ? "tap for sound" : off ? "sound off" : "sound on";
   button.setAttribute("aria-pressed", String(off));
   store.set("volume", volume);
   store.set("muted", muted ? "1" : "0");
@@ -49,7 +48,6 @@ icon.addEventListener("click", () => {
   if (silent) return unlock();
   touched = true;
   stopped = playing;
-  store.set("stopped", stopped ? "1" : "0");
   if (!stopped) return play();
   cover(true);
   player.pauseVideo();

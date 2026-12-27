@@ -77,7 +77,8 @@ p { text-transform: none; }
 .video.on .cover { opacity: 0; transition-delay: 4s; }
 :focus-visible { outline: 2px solid #000; }
 .dark { padding: 24px; background: #000; color: #fff; }
-.dark a { color: inherit; text-decoration: none; }
+.dark .button { border-color: #555; color: #aaa; }
+.dark .button:hover { border-color: #fff; color: #fff; }
 .dark :focus-visible { outline-color: #fff; }
 @media (max-width: 700px) {
   #play { bottom: 64px; }

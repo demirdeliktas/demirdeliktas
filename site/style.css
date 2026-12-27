@@ -60,7 +60,7 @@ h1 { font-size: clamp(1rem, 4.4vw, 3.25rem); font-weight: inherit; line-height: 
 }
 .button:hover { color: #000; border-color: #000; }
 p { font-size: 0.75rem; }
-p, .name { text-transform: none; }
+p { text-transform: none; }
 .sound { position: fixed; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 8px; }
 .sound button { min-width: 104px; padding: 12px 8px; border: 0; background: none; color: #767676; font: inherit; font-size: 0.625rem; letter-spacing: inherit; text-align: left; text-transform: inherit; cursor: pointer; }
 .sound button:hover { color: #000; }
@@ -73,6 +73,9 @@ p, .name { text-transform: none; }
 .video.on { position: relative; visibility: visible; }
 #video { position: absolute; top: 0; left: -78px; border: 0; }
 :focus-visible { outline: 2px solid #000; }
+.dark { padding: 24px; background: #000; color: #fff; }
+.dark a { color: inherit; text-decoration: none; }
+.dark :focus-visible { outline-color: #fff; }
 @media (max-width: 700px) {
   #play { bottom: 64px; }
 }

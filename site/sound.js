@@ -41,9 +41,8 @@ slider.addEventListener("input", () => {
   render();
 });
 
-// YouTube çalarken videonun görünür olmasını istiyor; durunca gizlenir
-const show = (on) => document.querySelector(".video").classList.toggle("on", on);
-const play = () => { show(true); player.playVideo(); };
+const play = () => player.playVideo();
+const cover = (on) => document.querySelector(".video").classList.toggle("on", !on);
 
 icon.addEventListener("click", () => {
   if (!ready) return;
@@ -52,8 +51,8 @@ icon.addEventListener("click", () => {
   stopped = playing;
   store.set("stopped", stopped ? "1" : "0");
   if (!stopped) return play();
+  cover(true);
   player.pauseVideo();
-  show(false);
 });
 
 const startSilent = () => {
@@ -98,7 +97,7 @@ window.onYouTubeIframeAPIReady = () => {
       },
       onStateChange({ data }) {
         playing = data === YT.PlayerState.PLAYING;
-        if (playing) show(true);
+        cover(!playing);
         icon.classList.toggle("spin", playing);
         icon.setAttribute("aria-label", playing ? "pause music" : "play music");
       },

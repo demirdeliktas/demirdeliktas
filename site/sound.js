@@ -54,10 +54,16 @@ function draw() {
   paint();
   root.classList.toggle("dark", view === VIEWS.archive);
   document.title = view.title;
-  $("h1 span").replaceChildren(...view.heading.split(" ").flatMap((word, i) => {
-    const span = document.createElement("span");
-    span.textContent = word;
-    return i ? [" ", span] : [span];
+  $("h1").setAttribute("aria-label", view.heading);
+  $("h1 span").replaceChildren(...view.heading.split(" ").flatMap((text, i) => {
+    const word = document.createElement("span");
+    word.append(...[...text].map((x) => {
+      const letter = document.createElement("span");
+      letter.className = "letter";
+      letter.textContent = x;
+      return letter;
+    }));
+    return i ? [" ", word] : [word];
   }));
   link.textContent = view.link;
   link.href = VIEWS[view.to].path;
@@ -66,48 +72,83 @@ function draw() {
   image.alt = view.cover;
 }
 
-// Yazılar ortadan ikiye ayrılır: soldakiler sola, sağdakiler sağa uçar (ya da oradan gelir)
-const pieces = () => [
-  ...document.querySelectorAll(view === VIEWS.archive ? "h1 span span" : "h1 path"),
-  link, $("p"),
-].filter((x) => x.getClientRects().length);
+const letters = () => [...document.querySelectorAll(view === VIEWS.archive ? "h1 .letter" : "h1 path")]
+  .filter((x) => x.getClientRects().length);
 let flights = [];
-function fly(items, out) {
-  const middle = innerWidth / 2;
-  flights = items.map((x, i) => {
-    const box = x.getBoundingClientRect();
-    const offset = box.left + box.width / 2 - middle;
+let tails = [];
+const finish = () => Promise.all(flights.map((x) => x.finished));
+// Harfin ekranın ortasına göre yeri ve çizim biriminin piksel karşılığı
+const measure = (x) => {
+  const box = x.getBoundingClientRect();
+  const svg = x.ownerSVGElement;
+  const left = box.left + box.width / 2;
+  return {
+    x, left, top: box.top + box.height / 2, offset: left - innerWidth / 2,
+    unit: svg ? svg.viewBox.baseVal.width / svg.getBoundingClientRect().width : 1,
+  };
+};
+// Yazılar ortadan ikiye ayrılır: soldakiler sola, sağdakiler sağa uçar, önce dıştakiler
+function flyOut(items) {
+  flights = [...items, link, $("p")].map(measure).map(({ x, offset, unit }, i) => {
     // Tam ortadaki düğme sola, altındaki yazı sağa gider
     const side = Math.abs(offset) < 2 ? (x === link ? -1 : 1) : Math.sign(offset);
-    const svg = x.ownerSVGElement;
-    const unit = svg ? svg.viewBox.baseVal.width / svg.getBoundingClientRect().width : 1;
-    const turn = svg ? side * (15 + (i * 37) % 40) : 0;
-    const away = { transform: `translateX(${side * innerWidth * unit}px) rotate(${turn}deg)` };
-    const home = { transform: "none" };
-    // Dıştaki harfler önce çıkar, içtekiler önce yerine oturur
-    const depth = 1 - Math.min(1, Math.abs(offset) / middle);
-    return x.animate(out ? [home, away] : [away, home], {
-      duration: out ? 450 : 600,
-      delay: (out ? depth : 1 - depth) * 200,
-      easing: out ? "cubic-bezier(.6,0,.9,.5)" : "cubic-bezier(.1,.7,.2,1)",
+    const turn = items.includes(x) ? side * (15 + (i * 37) % 40) : 0;
+    return x.animate([
+      { transform: "none" },
+      { transform: `translateX(${side * innerWidth * unit}px) rotate(${turn}deg)` },
+    ], {
+      duration: 450,
+      delay: (1 - Math.min(1, Math.abs(offset) / (innerWidth / 2))) * 200,
+      easing: "cubic-bezier(.6,0,.9,.5)",
       fill: "both",
     });
   });
-  return Promise.all(flights.map((x) => x.finished));
+  return finish();
+}
+// Harfler yıldız gibi tek tek kayar: ortadan dışa, bir soldan bir sağdan, arkalarında kuyrukla
+function flyIn(items) {
+  const stars = items.map(measure).sort((a, b) => Math.abs(a.offset) - Math.abs(b.offset));
+  const step = 900 / stars.length;
+  flights = stars.flatMap(({ x, left, top, offset, unit }, i) => {
+    const dx = Math.sign(offset || 1) * innerWidth;
+    const dy = -innerWidth * 0.4;
+    const angle = Math.atan2(dy, dx);
+    const timing = { duration: 700, delay: 250 + i * step, easing: "cubic-bezier(.2,.5,.3,1)", fill: "both" };
+    const tail = document.createElement("i");
+    tail.className = "tail";
+    tail.style.left = `${left}px`;
+    tail.style.top = `${top}px`;
+    document.body.append(tail);
+    tails.push(tail);
+    return [
+      x.animate([{ transform: `translate(${dx * unit}px, ${dy * unit}px)` }, { transform: "translate(0px, 0px)" }], timing),
+      tail.animate([
+        { transform: `translate(${dx}px, ${dy}px) rotate(${angle}rad) scaleX(1)` },
+        { offset: 0.85, transform: `translate(${dx * 0.15}px, ${dy * 0.15}px) rotate(${angle}rad) scaleX(1)` },
+        { transform: `translate(0px, 0px) rotate(${angle}rad) scaleX(0)` },
+      ], timing),
+    ];
+  });
+  [link, $("p")].forEach((x) => flights.push(
+    x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 1300, fill: "both" }),
+  ));
+  return finish();
 }
 const land = () => {
   flights.forEach((x) => x.cancel());
   flights = [];
+  tails.forEach((x) => x.remove());
+  tails = [];
   root.classList.remove("flying");
 };
 async function change(leaving) {
   root.classList.add("flying");
   try {
-    await fly(leaving, true);
+    await flyOut(leaving);
     const old = flights;
     draw();
     old.forEach((x) => x.cancel());
-    await fly(pieces(), false);
+    await flyIn(letters());
     land();
   } catch {} // Geçiş yarıda kesildi, yeni sayfa zaten çizildi
 }
@@ -143,7 +184,7 @@ const unlock = () => {
 function show(next, animate) {
   if (next === view) return;
   land();
-  const leaving = pieces();
+  const leaving = letters();
   if (ready && view === VIEWS.home) homeTime = player.getCurrentTime() || homeTime;
   view = next;
   cover(true);

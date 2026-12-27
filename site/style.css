@@ -75,7 +75,9 @@ p { text-transform: none; }
 #play.spin svg { animation: spin 3s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 /* Kapağın yanındaki şeritler kesilir, yalnızca ortadaki kare görünür */
-.video { position: relative; width: 200px; height: 200px; overflow: hidden; }
+/* Kapak sağ altta küçük durur; telefonda ses çubuğuyla aynı hizada ve boyda */
+.video { --scale: 0.6; position: fixed; right: 16px; bottom: 16px; width: 200px; height: 200px; overflow: hidden; border-radius: 44px; transform: scale(var(--scale)); transform-origin: bottom right; }
+.video::after { content: ""; position: absolute; inset: 0; border: calc(1px / var(--scale)) solid #bbb; border-radius: inherit; pointer-events: none; }
 #video, .cover { position: absolute; top: 0; left: -78px; width: 356px; height: 200px; border: 0; }
 #video { pointer-events: none; }
 /* Kapak, YouTube düğmeleri kaybolana kadar ve şarkı dururken görünür */
@@ -94,8 +96,11 @@ html.dark, html.dark body, html.locked, html.locked body { background: #000; }
 .dark header { background: linear-gradient(#222 64px, #2220); }
 .dark header a { color: #fff; }
 .dark header a:hover { color: #999; }
-/* Archive'da kapak sağ altta küçük durur */
-.dark .video { position: fixed; right: 16px; bottom: 16px; filter: grayscale(1); transform: scale(0.6); transform-origin: bottom right; border-radius: 44px; }
+/* Yan şeritler kırpılır, kapak küçülür: yuvarlak köşe etiketi kesmez */
+html:not(.dark) .video { background: #fff; }
+html:not(.dark) .video > * { clip-path: inset(2px 81px); transform: scale(0.84); }
+.dark .video { filter: grayscale(1); }
+.dark .video::after { content: none; }
 .dark .sound button { color: #aaa; }
 .dark .sound button:hover { color: #fff; }
 .dark .sound input { accent-color: #aaa; color-scheme: dark; }
@@ -104,11 +109,7 @@ html.dark, html.dark body, html.locked, html.locked body { background: #000; }
 .dark :focus-visible { outline-color: #fff; }
 @media (max-width: 700px) {
   h1 { font-size: 1.5rem; }
-  /* Telefonda kapak, ses çubuğuyla aynı hizada ve boyda */
-  .dark .video { transform: scale(0.2); }
+  .video { --scale: 0.2; }
   #play { bottom: 56px; }
   #play svg { width: 36px; height: 26px; }
-  /* Kapağın üstündeki ve altındaki boşluk daraltılır, simgeye yer açılır */
-  html:not(.dark) body { gap: 20px; padding: 88px 24px 112px; }
-  html:not(.dark) .video { margin: -18px 0 -8px; }
 }

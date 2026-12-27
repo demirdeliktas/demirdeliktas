@@ -24,6 +24,7 @@ let homeTime = VIEWS.home.start;
 let volume = Number(store.get("volume") ?? 0.5);
 let muted = store.get("muted") === "1";
 let entered = false;
+let enteredAt = 0;
 let stopped = false;
 let touched = false;
 // Tarayıcı sesli başlatmayı engellerse sessiz başlar, ilk dokunuşta ses açılır
@@ -41,7 +42,7 @@ function render() {
   store.set("muted", muted ? "1" : "0");
   if (!ready) return;
   player.setVolume(volume * 100);
-  off ? player.mute() : player.unMute();
+  off || !entered ? player.mute() : player.unMute();
 }
 
 // Telefonda tarayıcının üst ve alt çubuğu da sayfanın rengini alır
@@ -111,11 +112,25 @@ document.querySelectorAll('a[href^="/"]').forEach((a) => a.addEventListener("cli
 }));
 addEventListener("popstate", () => show(current()));
 
+// Giriş düğmesi, şarkı arkada sessizce çalmaya başlayınca açılır
+const others = [...document.body.children].filter((x) => x !== enter && x.tagName !== "SCRIPT");
+others.forEach((x) => { x.inert = true; });
+const allowEnter = () => {
+  if (!enter.disabled) return;
+  enter.disabled = false;
+  enter.textContent = "enter";
+};
+setTimeout(allowEnter, 6000);
 enter.addEventListener("click", () => {
   root.classList.remove("locked");
   entered = true;
   paint();
+  enteredAt = Date.now();
+  others.forEach((x) => { x.inert = false; });
   if (!ready) return;
+  // Şarkı arkada sessiz çalıyor: sesi aç ve başa sar
+  render();
+  player.seekTo(view.start, true);
   play();
   watch();
 });
@@ -153,17 +168,19 @@ window.onYouTubeIframeAPIReady = () => {
     videoId: view.song,
     playerVars: { controls: 0, playsinline: 1, start: Math.floor(view.start) },
     events: {
-      onAutoplayBlocked: startSilent,
+      onAutoplayBlocked: () => (entered ? startSilent() : allowEnter()),
       onReady() {
         ready = true;
         render();
         if (!player.getVideoUrl().includes(view.song)) load();
-        else if (entered) play();
+        else play();
         if (entered) watch();
-        else player.pauseVideo();
       },
       onStateChange({ data }) {
         playing = data === YT.PlayerState.PLAYING;
+        if (playing) allowEnter();
+        // Ses açılınca tarayıcı durdurduysa sessiz sürdür
+        if (data === YT.PlayerState.PAUSED && !stopped && Date.now() - enteredAt < 3000) startSilent();
         cover(!playing);
         icon.classList.toggle("spin", playing);
         icon.setAttribute("aria-label", playing ? "pause music" : "play music");

@@ -83,7 +83,7 @@ p { text-transform: none; }
 #enter { position: fixed; inset: 0; z-index: 2; border: 0; background: #000; color: #fff; font: inherit; font-size: clamp(1rem, 4.4vw, 3.25rem); letter-spacing: inherit; text-transform: inherit; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.6s, visibility 0.6s; }
 .locked #enter { opacity: 1; visibility: visible; }
 #enter:focus-visible { outline: 2px solid #fff; outline-offset: -12px; }
-.locked body > :not(#enter) { visibility: hidden; }
+#enter:disabled { color: #777; cursor: default; }
 html { background: #fff; }
 html.dark, html.dark body, html.locked, html.locked body { background: #000; }
 .dark { color-scheme: dark; }

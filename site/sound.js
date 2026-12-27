@@ -9,6 +9,9 @@ const store = {
 };
 let volume = Number(store.get("volume") ?? 0.5);
 let muted = store.get("muted") === "1";
+const enter = document.querySelector("#enter");
+const root = document.documentElement;
+let entered = !root.classList.contains("locked");
 let stopped = false;
 let touched = false;
 // Tarayıcı sesli başlatmayı engellerse sessiz başlar, ilk dokunuşta ses açılır
@@ -59,6 +62,17 @@ const startSilent = () => {
   render();
   play();
 };
+const begin = () => {
+  play();
+  setTimeout(startSilent, 2500);
+};
+enter.addEventListener("click", () => {
+  root.classList.remove("locked");
+  entered = true;
+  if (ready) begin();
+});
+document.querySelectorAll('a[href^="/"]').forEach((a) =>
+  a.addEventListener("click", () => store.set("skip", "1")));
 const unlock = () => {
   touched = true;
   silent = false;
@@ -67,7 +81,7 @@ const unlock = () => {
 };
 
 ["pointerup", "keydown"].forEach((name) => addEventListener(name, (e) => {
-  if (touched || !ready || icon.contains(e.target) || button.contains(e.target)) return;
+  if (!entered || touched || !ready || icon.contains(e.target) || button.contains(e.target)) return;
   if (stopped) touched = true;
   else unlock();
 }));
@@ -82,16 +96,14 @@ window.onYouTubeIframeAPIReady = () => {
       loop: 1,
       playlist: VIDEO,
       playsinline: 1,
-      start: Math.floor(Number(store.get("time") ?? 0)),
+      start: entered ? Math.floor(Number(store.get("time") ?? 0)) : 0,
     },
     events: {
       onAutoplayBlocked: startSilent,
       onReady() {
         ready = true;
         render();
-        if (stopped) return;
-        play();
-        setTimeout(startSilent, 2500);
+        if (entered) begin();
       },
       onStateChange({ data }) {
         playing = data === YT.PlayerState.PLAYING;

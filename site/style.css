@@ -76,6 +76,10 @@ p { text-transform: none; }
 .cover { max-width: none; transition: opacity 0.4s; }
 .video.on .cover { opacity: 0; transition-delay: 4s; }
 :focus-visible { outline: 2px solid #000; }
+#enter { position: fixed; inset: 0; z-index: 2; border: 0; background: #000; color: #fff; font: inherit; font-size: clamp(1rem, 4.4vw, 3.25rem); letter-spacing: inherit; text-transform: inherit; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.6s, visibility 0.6s; }
+.locked #enter { opacity: 1; visibility: visible; }
+#enter:focus-visible { outline: 2px solid #fff; outline-offset: -12px; }
+.locked body > :not(#enter) { visibility: hidden; }
 .dark { padding: 24px; background: #000; color: #fff; }
 .dark .button { border-color: #555; color: #aaa; }
 .dark .button:hover { border-color: #fff; color: #fff; }

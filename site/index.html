@@ -5,8 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>theAcedia</title>
   <link rel="stylesheet" href="/style.css">
+  <script>
+    // Archive'dan dönerken giriş ekranı atlanır
+    try {
+      if (!sessionStorage.getItem("skip")) document.documentElement.classList.add("locked");
+      sessionStorage.removeItem("skip");
+    } catch { document.documentElement.classList.add("locked"); }
+  </script>
 </head>
 <body>
+  <button id="enter" type="button">enter</button>
   <header><a href="/">acedia</a></header>
   <h1>big movies is soon</h1>
   <div class="video"><div id="video"></div><img class="cover" src="https://i.ytimg.com/vi/6TfNkrY6Sjs/maxresdefault.jpg" alt="I AM MUSIC"></div>

@@ -1,5 +1,7 @@
 // Çalan şarkı: YouTube video kimliği
 const VIDEO = "6TfNkrY6Sjs";
+// Şarkının başlayacağı saniye
+const START = 65;
 const icon = document.querySelector("#play");
 const button = document.querySelector("#mute");
 const slider = document.querySelector("#volume");
@@ -96,7 +98,7 @@ window.onYouTubeIframeAPIReady = () => {
       loop: 1,
       playlist: VIDEO,
       playsinline: 1,
-      start: entered ? Math.floor(Number(store.get("time") ?? 0)) : 0,
+      start: (entered && Math.floor(Number(store.get("time")))) || START,
     },
     events: {
       onAutoplayBlocked: startSilent,

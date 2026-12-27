@@ -84,10 +84,13 @@ p { text-transform: none; }
 .locked #enter { opacity: 1; visibility: visible; }
 #enter:focus-visible { outline: 2px solid #fff; outline-offset: -12px; }
 .locked body > :not(#enter) { visibility: hidden; }
-.dark body { padding: 24px; background: #000; color: #fff; }
+html { background: #fff; }
+html.dark, html.dark body, html.locked, html.locked body { background: #000; }
+.dark { color-scheme: dark; }
+.dark body { padding: 24px; color: #fff; }
 .dark header, .dark p { display: none; }
 /* Archive'da kapak sağ altta küçük durur */
-.dark .video { position: fixed; right: 16px; bottom: 16px; filter: grayscale(1); transform: scale(0.6); transform-origin: bottom right; }
+.dark .video { position: fixed; right: 16px; bottom: 16px; filter: grayscale(1); transform: scale(0.6); transform-origin: bottom right; border-radius: 44px; }
 .dark .sound button { color: #aaa; }
 .dark .sound button:hover { color: #fff; }
 .dark .sound input { accent-color: #aaa; color-scheme: dark; }
@@ -96,6 +99,7 @@ p { text-transform: none; }
 .dark :focus-visible { outline-color: #fff; }
 @media (max-width: 700px) {
   h1 { font-size: 1.5rem; }
-  .dark .video { bottom: 64px; }
+  /* Telefonda kapak, ses çubuğuyla aynı hizada ve boyda */
+  .dark .video { transform: scale(0.2); }
   #play { bottom: 64px; }
 }

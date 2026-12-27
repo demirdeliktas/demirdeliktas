@@ -44,8 +44,13 @@ function render() {
   off ? player.mute() : player.unMute();
 }
 
+// Telefonda tarayıcının üst ve alt çubuğu da sayfanın rengini alır
+const paint = () => {
+  $('meta[name="theme-color"]').content = view === VIEWS.archive || !entered ? "#000000" : "#dcdcdc";
+};
 const imageUrl = (song) => `https://i.ytimg.com/vi/${song}/maxresdefault.jpg`;
 function draw() {
+  paint();
   root.classList.toggle("dark", view === VIEWS.archive);
   document.title = view.title;
   $("h1").textContent = view.heading;
@@ -109,6 +114,7 @@ addEventListener("popstate", () => show(current()));
 enter.addEventListener("click", () => {
   root.classList.remove("locked");
   entered = true;
+  paint();
   if (!ready) return;
   play();
   watch();

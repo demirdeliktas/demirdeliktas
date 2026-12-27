@@ -65,7 +65,10 @@ const startSilent = () => {
 };
 const begin = () => {
   play();
-  setTimeout(startSilent, 2500);
+  // Şarkı hâlâ yükleniyorsa sesi kapatma
+  setTimeout(() => {
+    if (player.getPlayerState() !== YT.PlayerState.BUFFERING) startSilent();
+  }, 6000);
 };
 enter?.addEventListener("click", () => {
   root.classList.remove("locked");

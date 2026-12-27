@@ -69,9 +69,13 @@ const startSilent = () => {
   play();
 };
 // Şarkı hâlâ yükleniyorsa sesi kapatma
-const watch = () => setTimeout(() => {
-  if (player.getPlayerState() !== YT.PlayerState.BUFFERING) startSilent();
-}, 6000);
+let timer;
+const watch = () => {
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    if (player.getPlayerState() !== YT.PlayerState.BUFFERING) startSilent();
+  }, 6000);
+};
 const unlock = () => {
   touched = true;
   silent = false;

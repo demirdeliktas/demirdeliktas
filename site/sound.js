@@ -54,7 +54,7 @@ function draw() {
   paint();
   root.classList.toggle("dark", view === VIEWS.archive);
   document.title = view.title;
-  $("h1").textContent = view.heading;
+  $("h1 span").textContent = view.heading;
   link.textContent = view.link;
   link.href = VIEWS[view.to].path;
   const image = $(".cover");

@@ -6,10 +6,10 @@
 }
 
 @font-face {
-  font-family: "Anton";
+  font-family: "Instrument Serif";
   font-weight: 400;
   font-display: swap;
-  src: url("/fonts/anton-latin-400-normal.woff2") format("woff2");
+  src: url("/fonts/instrument-serif-latin-400-normal.woff2") format("woff2");
 }
 
 :root { --font: "Michroma", "Helvetica Neue", Arial, sans-serif; }
@@ -44,8 +44,9 @@ header {
 header a {
   display: inline-block;
   color: #111;
-  font: 400 36px/68px "Anton", Impact, "Arial Narrow", sans-serif;
-  letter-spacing: -0.01em;
+  font: 400 28px/68px "Instrument Serif", "Times New Roman", serif;
+  letter-spacing: 0.02em;
+  transform: scaleY(1.7);
   text-decoration: none;
   pointer-events: auto;
 }
@@ -105,5 +106,9 @@ html.dark, html.dark body, html.locked, html.locked body { background: #000; }
   h1 { font-size: 1.5rem; }
   /* Telefonda kapak, ses çubuğuyla aynı hizada ve boyda */
   .dark .video { transform: scale(0.2); }
-  #play { bottom: 64px; }
+  #play { bottom: 56px; }
+  #play svg { width: 36px; height: 26px; }
+  /* Kapağın üstündeki ve altındaki boşluk daraltılır, simgeye yer açılır */
+  html:not(.dark) body { gap: 20px; padding: 88px 24px 112px; }
+  html:not(.dark) .video { margin: -18px 0 -8px; }
 }

@@ -87,51 +87,47 @@ const measure = (x) => {
     unit: svg ? svg.viewBox.baseVal.width / svg.getBoundingClientRect().width : 1,
   };
 };
-// Yazılar ortadan ikiye ayrılır: soldakiler sola, sağdakiler sağa uçar, önce dıştakiler
+// Harf, arkasında parlak bir kuyrukla (dx, dy) uzağa kayar ya da oradan gelir
+function star({ x, left, top, unit }, dx, dy, leaving, delay) {
+  const tail = document.createElement("i");
+  tail.className = "tail";
+  tail.style.left = `${left}px`;
+  tail.style.top = `${top}px`;
+  document.body.append(tail);
+  tails.push(tail);
+  const angle = Math.atan2(leaving ? -dy : dy, leaving ? -dx : dx);
+  const at = (k, scale) => ({ transform: `translate(${dx * k}px, ${dy * k}px) rotate(${angle}rad) scaleX(${scale})` });
+  const frames = [
+    [{ transform: `translate(${dx * unit}px, ${dy * unit}px)` }, { transform: "translate(0px, 0px)" }],
+    [at(1, 1), { offset: 0.85, ...at(0.15, 1) }, at(0, 0)],
+  ];
+  if (leaving) {
+    frames[0].reverse();
+    frames[1] = [at(0, 0), { offset: 0.15, ...at(0.15, 1) }, at(1, 1)];
+  }
+  const timing = {
+    duration: leaving ? 600 : 700, delay, fill: "both",
+    easing: leaving ? "cubic-bezier(.7,0,.8,.5)" : "cubic-bezier(.2,.5,.3,1)",
+  };
+  return [x.animate(frames[0], timing), tail.animate(frames[1], timing)];
+}
+const fade = (from, to, delay, duration) => [link, $("p")].map((x) => (
+  x.animate([{ opacity: from }, { opacity: to }], { duration, delay, fill: "both" })
+));
+// Baştan sona sırayla, hepsi sol alta kayıp gider
 function flyOut(items) {
-  flights = [...items, link, $("p")].map(measure).map(({ x, offset, unit }, i) => {
-    // Tam ortadaki düğme sola, altındaki yazı sağa gider
-    const side = Math.abs(offset) < 2 ? (x === link ? -1 : 1) : Math.sign(offset);
-    const turn = items.includes(x) ? side * (15 + (i * 37) % 40) : 0;
-    return x.animate([
-      { transform: "none" },
-      { transform: `translateX(${side * innerWidth * unit}px) rotate(${turn}deg)` },
-    ], {
-      duration: 450,
-      delay: (1 - Math.min(1, Math.abs(offset) / (innerWidth / 2))) * 200,
-      easing: "cubic-bezier(.6,0,.9,.5)",
-      fill: "both",
-    });
-  });
+  const stars = items.map(measure).sort((a, b) => a.left - b.left);
+  flights = [...stars.flatMap((x, i) => (
+    star(x, -innerWidth * 1.4, innerWidth * 0.56, true, i * (600 / stars.length))
+  )), ...fade(1, 0, 0, 200)];
   return finish();
 }
-// Harfler yıldız gibi tek tek kayar: ortadan dışa, bir soldan bir sağdan, arkalarında kuyrukla
+// Ortadan dışa doğru, bir soldan bir sağdan tek tek gelir
 function flyIn(items) {
   const stars = items.map(measure).sort((a, b) => Math.abs(a.offset) - Math.abs(b.offset));
-  const step = 900 / stars.length;
-  flights = stars.flatMap(({ x, left, top, offset, unit }, i) => {
-    const dx = Math.sign(offset || 1) * innerWidth;
-    const dy = -innerWidth * 0.4;
-    const angle = Math.atan2(dy, dx);
-    const timing = { duration: 700, delay: 250 + i * step, easing: "cubic-bezier(.2,.5,.3,1)", fill: "both" };
-    const tail = document.createElement("i");
-    tail.className = "tail";
-    tail.style.left = `${left}px`;
-    tail.style.top = `${top}px`;
-    document.body.append(tail);
-    tails.push(tail);
-    return [
-      x.animate([{ transform: `translate(${dx * unit}px, ${dy * unit}px)` }, { transform: "translate(0px, 0px)" }], timing),
-      tail.animate([
-        { transform: `translate(${dx}px, ${dy}px) rotate(${angle}rad) scaleX(1)` },
-        { offset: 0.85, transform: `translate(${dx * 0.15}px, ${dy * 0.15}px) rotate(${angle}rad) scaleX(1)` },
-        { transform: `translate(0px, 0px) rotate(${angle}rad) scaleX(0)` },
-      ], timing),
-    ];
-  });
-  [link, $("p")].forEach((x) => flights.push(
-    x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 1300, fill: "both" }),
-  ));
+  flights = [...stars.flatMap((x, i) => (
+    star(x, Math.sign(x.offset || 1) * innerWidth, -innerWidth * 0.4, false, 250 + i * (900 / stars.length))
+  )), ...fade(0, 1, 1300, 400)];
   return finish();
 }
 const land = () => {
@@ -145,9 +141,11 @@ async function change(leaving) {
   root.classList.add("flying");
   try {
     await flyOut(leaving);
-    const old = flights;
+    const [old, trails] = [flights, tails];
+    tails = [];
     draw();
     old.forEach((x) => x.cancel());
+    trails.forEach((x) => x.remove());
     await flyIn(letters());
     land();
   } catch {} // Geçiş yarıda kesildi, yeni sayfa zaten çizildi

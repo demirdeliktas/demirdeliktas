@@ -1,18 +1,29 @@
-// Şarkı ve başlangıç saniyesi sayfadaki data-song ve data-start ile seçilir
-const { song: VIDEO, start: START } = document.querySelector(".video").dataset;
-const TIME = `time-${VIDEO}`;
-const icon = document.querySelector("#play");
-const button = document.querySelector("#mute");
-const slider = document.querySelector("#volume");
+// Sayfalar: şarkı = YouTube video kimliği, start = başladığı saniye
+const VIEWS = {
+  home: {
+    path: "/", title: "theAcedia", heading: "big movies coming soon",
+    link: "archive", to: "archive",
+    song: "6TfNkrY6Sjs", start: 65, cover: "I AM MUSIC",
+  },
+  archive: {
+    path: "/archive/", title: "archive — theAcedia", heading: "coming soon",
+    link: "go back", to: "home",
+    song: "qaqgEjj077U", start: 173.5, cover: "Burn This Shit Down",
+  },
+};
+const $ = (s) => document.querySelector(s);
+const root = document.documentElement;
+const [icon, button, slider, enter, link] = ["#play", "#mute", "#volume", "#enter", "a.button"].map($);
 const store = {
   get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { sessionStorage.setItem(k, v); } catch {} },
 };
+const current = () => (location.pathname.startsWith("/archive") ? VIEWS.archive : VIEWS.home);
+let view = current();
+let homeTime = VIEWS.home.start;
 let volume = Number(store.get("volume") ?? 0.5);
 let muted = store.get("muted") === "1";
-const enter = document.querySelector("#enter");
-const root = document.documentElement;
-let entered = !root.classList.contains("locked");
+let entered = false;
 let stopped = false;
 let touched = false;
 // Tarayıcı sesli başlatmayı engellerse sessiz başlar, ilk dokunuşta ses açılır
@@ -32,6 +43,72 @@ function render() {
   player.setVolume(volume * 100);
   off ? player.mute() : player.unMute();
 }
+
+const imageUrl = (song) => `https://i.ytimg.com/vi/${song}/maxresdefault.jpg`;
+function draw() {
+  root.classList.toggle("dark", view === VIEWS.archive);
+  document.title = view.title;
+  $("h1").textContent = view.heading;
+  link.textContent = view.link;
+  link.href = VIEWS[view.to].path;
+  const image = $(".cover");
+  image.src = imageUrl(view.song);
+  image.alt = view.cover;
+}
+
+const play = () => player.playVideo();
+const cover = (on) => $(".video").classList.toggle("on", !on);
+const load = () => player.loadVideoById({
+  videoId: view.song,
+  startSeconds: view === VIEWS.home ? homeTime : view.start,
+});
+const startSilent = () => {
+  if (touched || playing || stopped) return;
+  silent = true;
+  render();
+  play();
+};
+// Şarkı hâlâ yükleniyorsa sesi kapatma
+const watch = () => setTimeout(() => {
+  if (player.getPlayerState() !== YT.PlayerState.BUFFERING) startSilent();
+}, 6000);
+const unlock = () => {
+  touched = true;
+  silent = false;
+  render();
+  play();
+};
+
+// Sayfa yenilenmeden geçilir; böylece tıklama şarkıyı doğrudan başlatır
+function show(next) {
+  if (next === view) return;
+  if (ready && view === VIEWS.home) homeTime = player.getCurrentTime() || homeTime;
+  view = next;
+  cover(true);
+  draw();
+  if (!ready || !entered) return;
+  stopped = touched = silent = false;
+  render();
+  load();
+  watch();
+}
+document.querySelectorAll('a[href^="/"]').forEach((a) => a.addEventListener("click", (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  const next = a === link ? VIEWS[view.to] : VIEWS.home;
+  if (next === view) return;
+  history.pushState(null, "", next.path);
+  show(next);
+}));
+addEventListener("popstate", () => show(current()));
+
+enter.addEventListener("click", () => {
+  root.classList.remove("locked");
+  entered = true;
+  if (!ready) return;
+  play();
+  watch();
+});
 button.addEventListener("click", () => {
   if (silent) return unlock();
   muted = !muted;
@@ -43,10 +120,6 @@ slider.addEventListener("input", () => {
   muted = volume === 0;
   render();
 });
-
-const play = () => player.playVideo();
-const cover = (on) => document.querySelector(".video").classList.toggle("on", !on);
-
 icon.addEventListener("click", () => {
   if (!ready) return;
   if (silent) return unlock();
@@ -56,36 +129,9 @@ icon.addEventListener("click", () => {
   cover(true);
   player.pauseVideo();
 });
-
-const startSilent = () => {
-  if (touched || playing || stopped) return;
-  silent = true;
-  render();
-  play();
-};
-const begin = () => {
-  play();
-  // Şarkı hâlâ yükleniyorsa sesi kapatma
-  setTimeout(() => {
-    if (player.getPlayerState() !== YT.PlayerState.BUFFERING) startSilent();
-  }, 6000);
-};
-enter?.addEventListener("click", () => {
-  root.classList.remove("locked");
-  entered = true;
-  if (ready) begin();
-});
-document.querySelectorAll('a[href^="/"]').forEach((a) =>
-  a.addEventListener("click", () => store.set("skip", "1")));
-const unlock = () => {
-  touched = true;
-  silent = false;
-  render();
-  play();
-};
-
 ["pointerup", "keydown"].forEach((name) => addEventListener(name, (e) => {
-  if (!entered || touched || !ready || icon.contains(e.target) || button.contains(e.target)) return;
+  if (!entered || touched || !ready) return;
+  if ([icon, button, link].some((x) => x.contains(e.target))) return;
   if (stopped) touched = true;
   else unlock();
 }));
@@ -94,35 +140,35 @@ window.onYouTubeIframeAPIReady = () => {
   player = new YT.Player("video", {
     width: 356,
     height: 200,
-    videoId: VIDEO,
-    playerVars: {
-      controls: 0,
-      loop: 1,
-      playlist: VIDEO,
-      playsinline: 1,
-      start: (entered && Math.floor(Number(store.get(TIME)))) || Number(START),
-    },
+    videoId: view.song,
+    playerVars: { controls: 0, playsinline: 1, start: Math.floor(view.start) },
     events: {
       onAutoplayBlocked: startSilent,
       onReady() {
         ready = true;
         render();
-        if (entered) begin();
+        if (!player.getVideoUrl().includes(view.song)) load();
+        else if (entered) play();
+        if (entered) watch();
+        else player.pauseVideo();
       },
       onStateChange({ data }) {
         playing = data === YT.PlayerState.PLAYING;
         cover(!playing);
         icon.classList.toggle("spin", playing);
         icon.setAttribute("aria-label", playing ? "pause music" : "play music");
+        // Şarkı bitince sevilen yerden yeniden başlar
+        if (data === YT.PlayerState.ENDED) {
+          player.seekTo(view.start, true);
+          play();
+        }
       },
     },
   });
 };
-addEventListener("pagehide", () => {
-  if (!ready) return;
-  store.set(TIME, player.getCurrentTime());
-});
+draw();
 render();
+new Image().src = imageUrl(VIEWS.archive.song);
 const api = document.createElement("script");
 api.src = "https://www.youtube.com/iframe_api";
 document.head.append(api);

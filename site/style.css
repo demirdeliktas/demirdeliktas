@@ -66,6 +66,10 @@ p { text-transform: none; }
 .sound button:hover { color: #000; }
 .sound input { width: 80px; accent-color: #767676; }
 #play { position: fixed; bottom: 16px; left: calc(50% - 28px); display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; background: none; cursor: pointer; }
+.plate { fill: #fff; stroke: #bbb; stroke-width: 0.5; }
+.arrow { fill: #555; }
+.dark .plate { fill: #f4007a; stroke: none; }
+.dark .arrow { fill: #fff; }
 #play.spin svg { animation: spin 3s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 /* Kapağın yanındaki şeritler kesilir, yalnızca ortadaki kare görünür */
@@ -80,8 +84,10 @@ p { text-transform: none; }
 .locked #enter { opacity: 1; visibility: visible; }
 #enter:focus-visible { outline: 2px solid #fff; outline-offset: -12px; }
 .locked body > :not(#enter) { visibility: hidden; }
-.dark { padding: 24px; background: #000; color: #fff; }
-.dark .video { filter: grayscale(1); }
+.dark body { padding: 24px; background: #000; color: #fff; }
+.dark header, .dark p { display: none; }
+/* Archive'da kapak sağ altta küçük durur */
+.dark .video { position: fixed; right: 16px; bottom: 16px; filter: grayscale(1); transform: scale(0.6); transform-origin: bottom right; }
 .dark .sound button { color: #aaa; }
 .dark .sound button:hover { color: #fff; }
 .dark .sound input { accent-color: #aaa; color-scheme: dark; }
@@ -90,5 +96,6 @@ p { text-transform: none; }
 .dark :focus-visible { outline-color: #fff; }
 @media (max-width: 700px) {
   h1 { font-size: 1.5rem; }
+  .dark .video { bottom: 64px; }
   #play { bottom: 64px; }
 }

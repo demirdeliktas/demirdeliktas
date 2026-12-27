@@ -102,7 +102,7 @@ html.dark, html.dark body, html.locked, html.locked body { background: #000; }
 .dark header a:hover { color: #999; }
 /* Yan şeritler kırpılır, kapak küçülür: yuvarlak köşe etiketi kesmez */
 html:not(.dark) .video { background: #fff; }
-html:not(.dark) .video > * { clip-path: inset(2px 81px); transform: scale(0.84); }
+html:not(.dark) .video > * { clip-path: inset(5px 85px); transform: scale(0.84); }
 .dark .video { filter: grayscale(1); }
 .dark .video::after { content: none; }
 .dark .sound button { color: #aaa; }
